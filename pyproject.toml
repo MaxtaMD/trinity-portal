@@ -1,0 +1,9 @@
+[project]
+name = "trinity-terminal"
+version = "0.1.0"
+dependencies = [
+    "fastapi",
+    "mangum",
+    "jinja2",
+    "python-multipart"
+]

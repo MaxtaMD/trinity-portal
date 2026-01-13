@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trinity Master | Control Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background-color: #020617; color: #e2e8f0; }
+        .glass-card { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .sidebar-item:hover { background: rgba(30, 58, 138, 0.3); border-right: 3px solid #3b82f6; }
+        .status-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 glass-card border-r border-slate-800 flex flex-col">
+        <div class="p-6 border-b border-slate-800">
+            <h1 class="font-black text-xl tracking-tighter text-white uppercase">Trinity Master</h1>
+            <p class="text-[10px] text-blue-500 font-bold uppercase tracking-[0.2em]">Bypass Control</p>
+        </div>
+        <nav class="flex-1 mt-6">
+            <a href="/dashboard" class="sidebar-item flex items-center px-6 py-4 text-sm font-medium text-blue-400">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i> Dashboard
+            </a>
+            <a href="/logout" class="sidebar-item flex items-center px-6 py-4 text-sm font-medium text-slate-400 transition-all">
+                <i data-lucide="log-out" class="w-5 h-5 mr-3"></i> Termination
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-2 px-2 py-3 bg-red-500/10 rounded-xl border border-red-500/20">
+                <div class="w-2 h-2 bg-red-500 rounded-full status-pulse"></div>
+                <span class="text-[10px] font-bold text-red-500 uppercase tracking-widest">Single-Session Active</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/10 via-slate-950 to-slate-950">
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Security Status</p>
+                <h2 class="text-2xl font-black mt-2 text-green-400">ENCRYPTED</h2>
+            </div>
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Active Session</p>
+                <h2 class="text-2xl font-black mt-2 text-blue-500">ADMINISTRATOR</h2>
+            </div>
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Server Uptime</p>
+                <h2 class="text-2xl font-black mt-2">99.9%</h2>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 rounded-3xl shadow-2xl max-w-2xl">
+            <div class="flex items-center gap-3 mb-6">
+                <i data-lucide="user-plus" class="text-blue-500"></i>
+                <h3 class="text-xl font-bold">New UID Verification</h3>
+            </div>
+            
+            {% if msg %}
+            <div class="mb-6 p-4 bg-blue-500/10 border border-blue-500/50 rounded-xl text-blue-400 text-sm font-bold animate-pulse">
+                {{ msg }}
+            </div>
+            {% endif %}
+
+            <form action="/submit_whitelist" method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Target UID</label>
+                        <input type="text" id="uid_input" name="uid" required placeholder="Ex: 100029384" 
+                            class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-4 outline-none focus:border-blue-500 transition-all text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Region Server</label>
+                        <select name="region" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-4 outline-none focus:border-blue-500 transition-all appearance-none text-white">
+                            <option value="india">India</option>
+                            <option value="singapore">Singapore</option>
+                            <option value="indonesia">Indonesia</option>
+                            <option value="thailand">Thailand</option>
+                            <option value="na">North America</option>
+                            <option value="pakistan">Pakistan</option>
+                            <option value="bangladesh">Bangladesh</option>
+                            <option value="europe">Europe</option>
+                            <option value="global">Global (Other)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input type="hidden" name="duration" value="Lifetime">
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    GRANT ACCESS
+                </button>
+            </form>
+        </div>
+
+        <div class="glass-card p-8 rounded-3xl mt-8 max-w-2xl border-l-4 border-blue-500">
+            <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                <i data-lucide="clock" class="text-blue-500"></i> Public Pending Requests
+            </h3>
+            <div class="space-y-3">
+                {% if pending_uids %}
+                    {% for p_uid in pending_uids %}
+                    <div class="flex items-center justify-between p-4 bg-slate-900/40 border border-slate-800 rounded-2xl">
+                        <span class="font-mono text-white">{{ p_uid }}</span>
+                        <button onclick="document.getElementById('uid_input').value='{{ p_uid }}'" 
+                            class="text-[10px] font-bold text-blue-400 hover:text-white transition-colors uppercase tracking-widest">
+                            Quick Select
+                        </button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-slate-500 text-sm italic">No pending requests found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

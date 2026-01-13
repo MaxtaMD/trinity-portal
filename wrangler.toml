@@ -1,0 +1,12 @@
+name = "trinity-terminal"
+main = "main.py"
+compatibility_date = "2026-01-13"
+compatibility_flags = [ "python_workers" ]
+
+[[kv_namespaces]]
+binding = "TRINITY_KEYS"
+id = "d205cd69ab564097ab55fe68e432e48e"
+
+[[kv_namespaces]]
+binding = "TRINITY_REQUESTS"
+id = "e9fca2be38754b3c8a74e4b5bec13e06"
